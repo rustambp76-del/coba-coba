@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#176b45">
+<title>Manajemen Pakan Ayam Otomatis</title>
+<style>
+:root{--green:#176b45;--green2:#21885a;--bg:#f3f7f4;--card:#fff;--text:#183329;--muted:#6b7d73;--line:#e1ebe4;--orange:#f3a53b;--red:#d9534f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--green),#249568);color:white;padding:24px 18px}
+.wrap{max-width:1120px;margin:auto;padding:0 16px}
+header h1{margin:0 0 5px;font-size:clamp(22px,4vw,32px)}header p{margin:0;opacity:.9}
+main{padding:20px 0 45px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #173c2810}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:25px;display:block;margin-top:5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+input,select,button{font:inherit}input,select{width:100%;padding:10px 11px;border:1px solid #cfded3;border-radius:8px;background:white;color:var(--text)}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--green);color:white;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.08)}button.secondary{background:#e8f2eb;color:var(--green)}button.danger{background:#fff0ef;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.result{background:#edf7f0;border:1px solid #d6eadc;border-radius:10px;padding:13px;margin-top:12px}
+.result strong{font-size:22px;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;background:#f8fbf8}
+.tablewrap{overflow-x:auto}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#e8f2eb;color:var(--green);font-size:12px}
+.notice{border-left:4px solid var(--orange);padding:10px 12px;background:#fff8eb;border-radius:6px;color:#72521e;font-size:13px;margin-top:12px}
+footer{text-align:center;color:var(--muted);padding:18px;font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+@media(max-width:480px){.formgrid{grid-template-columns:1fr}.stat strong{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🐔 Manajemen Pakan Ayam Otomatis</h1><p>Pencatatan populasi, kebutuhan pakan harian, stok, dan riwayat pemberian pakan.</p></div></header>
+<main class="wrap">
+  <section class="grid">
+    <div class="card stat"><small>Populasi ayam</small><strong id="statBirds">500 ekor</strong></div>
+    <div class="card stat"><small>Umur ayam</small><strong id="statAge">-</strong></div>
+    <div class="card stat"><small>Kebutuhan pakan/hari</small><strong id="statDaily">-</strong></div>
+    <div class="card stat"><small>Stok pakan</small><strong id="statStock">0 kg</strong></div>
+  </section>
+
+  <section class="cols">
+    <div class="panel">
+      <h2>⚙️ Data Pemeliharaan</h2>
+      <div class="formgrid">
+        <div><label for="farmName">Nama peternakan / unit usaha</label><input id="farmName" value="BUMDes Bunga Putih Berkarya"></div>
+        <div><label for="birdCount">Jumlah ayam (ekor)</label><input id="birdCount" type="number" min="1" value="500"></div>
+        <div><label for="startDate">Tanggal DOC masuk</label><input id="startDate" type="date"></div>
+        <div><label for="feedType">Jenis ayam</label><select id="feedType"><option value="layer">Ayam petelur (layer)</option><option value="broiler">Ayam pedaging (broiler)</option></select></div>
+      </div>
+      <div class="actions"><button id="saveProfile">Simpan Data</button></div>
+      <p class="muted">Umur ayam dihitung otomatis dari tanggal DOC masuk.</p>
+    </div>
+    <div class="panel">
+      <h2>🧮 Perhitungan Kebutuhan Hari Ini</h2>
+      <div class="formgrid">
+        <div><label for="mortality">Kematian / afkir (ekor)</label><input id="mortality" type="number" min="0" value="0"></div>
+        <div><label for="extraRate">Penyesuaian pakan (%)</label><input id="extraRate" type="number" min="-50" max="100" value="0"></div>
+      </div>
+      <div class="result">
+        <div class="muted">Rekomendasi kebutuhan pakan harian</div>
+        <strong id="dailyKg">0 kg</strong>
+        <div id="dailyDetail" class="muted">Masukkan tanggal DOC dan jumlah ayam.</div>
+      </div>
+      <div class="actions"><button id="recordFeed">Catat Pemberian Pakan Hari Ini</button></div>
+      <div class="notice">Angka kebutuhan adalah estimasi awal. Sesuaikan dengan strain, bobot badan, suhu kandang, kondisi ayam, dan petunjuk produsen pakan/dokter hewan.</div>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="panel">
+      <h2>📦 Stok Pakan</h2>
+      <div class="formgrid">
+        <div><label for="stockInput">Stok awal / stok saat ini (kg)</label><input id="stockInput" type="number" min="0" step="0.1" value="0"></div>
+        <div><label for="purchaseInput">Tambah pakan masuk (kg)</label><input id="purchaseInput" type="number" min="0" step="0.1" value="0"></div>
+      </div>
+      <div class="actions"><button id="saveStock">Simpan Stok</button><button class="secondary" id="addStock">Catat Pakan Masuk</button></div>
+      <p id="stockMessage" class="muted">Stok tersimpan pada perangkat ini.</p>
+    </div>
+    <div class="panel">
+      <h2>📊 Panduan Konsumsi Pakan</h2>
+      <div class="tablewrap"><table><thead><tr><th>Umur</th><th>Layer (g/ekor/hari)</th><th>Broiler (g/ekor/hari)</th></tr></thead><tbody>
+        <tr><td>0–4 minggu</td><td>15–25</td><td>15–45</td></tr>
+        <tr><td>5–8 minggu</td><td>30–45</td><td>50–100</td></tr>
+        <tr><td>9–12 minggu</td><td>50–65</td><td>110–160</td></tr>
+        <tr><td>13–16 minggu</td><td>65–75</td><td>—</td></tr>
+        <tr><td>17–20 minggu</td><td>75–90</td><td>—</td></tr>
+        <tr><td>21–28 minggu</td><td>90–110</td><td>—</td></tr>
+      </tbody></table></div>
+      <p class="muted">Nilai tengah fase digunakan untuk kalkulasi otomatis. Broiler biasanya dipanen jauh sebelum 7 bulan.</p>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-bottom:16px">
+    <h2>🗓️ Riwayat Pemberian Pakan</h2>
+    <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Umur</th><th>Populasi</th><th>Pakan diberikan</th><th>Catatan</th></tr></thead><tbody id="historyBody"><tr><td colspan="5" class="muted">Belum ada catatan.</td></tr></tbody></table></div>
+    <div class="actions"><button class="secondary" id="exportCsv">Unduh Riwayat CSV</button><button class="danger" id="clearHistory">Hapus Riwayat</button></div>
+  </section>
+  <p class="muted">Data disimpan otomatis di penyimpanan browser (localStorage) pada perangkat yang digunakan. Untuk berbagi data antarperangkat atau banyak pengguna, aplikasi perlu dihubungkan ke database.</p>
+</main>
+<footer>HAK CIPTA RUSTAM, S.E. · Manajemen Pakan Ayam Otomatis</footer>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'rustam_feed_manager_v1';
+const today = new Date();
+$('startDate').value = new Date(today.getTime()-7*86400000).toISOString().slice(0,10);
+
+let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+ profile:{farmName:'BUMDes Bunga Putih Berkarya',birdCount:500,startDate:$('startDate').value,feedType:'layer'},
+ stock:0, history:[]
+};
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function ageDays(){
+ if(!state.profile.startDate) return null;
+ const start = new Date(state.profile.startDate+'T00:00:00');
+ return Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-start.getTime())/86400000));
+}
+function ageText(days){return days===null?'Belum diatur':days+' hari ('+Math.floor(days/7)+' minggu)';}
+function rateFor(days,type){
+ const week=Math.floor(days/7)+1;
+ if(type==='broiler'){
+  if(week<=1)return 18;if(week<=2)return 35;if(week<=3)return 55;if(week<=4)return 78;
+  if(week<=5)return 105;if(week<=6)return 130;if(week<=7)return 150;if(week<=8)return 165;
+  return 0;
+ }
+ if(week<=4)return 20;
+ if(week<=8)return 38;
+ if(week<=12)return 58;
+ if(week<=16)return 70;
+ if(week<=20)return 83;
+ if(week<=28)return 100;
+ return 110;
+}
+function calculate(){
+ const days=ageDays(), birds=Math.max(0,Number(state.profile.birdCount)||0)-Math.max(0,Number($('mortality').value)||0);
+ const rate=days===null?0:rateFor(days,state.profile.feedType);
+ const adjustment=1+(Number($('extraRate').value)||0)/100;
+ return {days,birds:Math.max(0,birds),rate,kg:Math.max(0,birds*rate*adjustment/1000)};
+}
+function render(){
+ $('farmName').value=state.profile.farmName;
+ $('birdCount').value=state.profile.birdCount;
+ $('startDate').value=state.profile.startDate;
+ $('feedType').value=state.profile.feedType;
+ $('stockInput').value=Number(state.stock).toFixed(1);
+ const c=calculate();
+ $('statBirds').textContent=c.birds+' ekor';
+ $('statAge').textContent=ageText(c.days);
+ $('statDaily').textContent=c.kg.toFixed(2)+' kg';
+ $('statStock').textContent=Number(state.stock).toFixed(1)+' kg';
+ $('dailyKg').textContent=c.kg.toFixed(2)+' kg/hari';
+ $('dailyDetail').textContent=c.rate+' gram/ekor/hari × '+c.birds+' ekor. Perkiraan stok cukup '+(c.kg>0?(state.stock/c.kg).toFixed(1):'0')+' hari.';
+ renderHistory();
+}
+function renderHistory(){
+ const body=$('historyBody');
+ if(!state.history.length){body.innerHTML='<tr><td colspan="5" class="muted">Belum ada catatan.</td></tr>';return;}
+ body.innerHTML=state.history.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.age}</td><td>${x.birds} ekor</td><td>${Number(x.kg).toFixed(2)} kg</td><td>${x.note}</td></tr>`).join('');
+}
+$('saveProfile').onclick=()=>{
+ const count=Number($('birdCount').value);
+ if(!Number.isFinite(count)||count<1||!$('startDate').value){alert('Isi jumlah ayam dan tanggal DOC dengan benar.');return;}
+ state.profile={farmName:$('farmName').value,birdCount:count,startDate:$('startDate').value,feedType:$('feedType').value};
+ save();render();alert('Data pemeliharaan berhasil disimpan.');
+};
+$('saveStock').onclick=()=>{
+ const v=Number($('stockInput').value);if(!Number.isFinite(v)||v<0){alert('Stok tidak boleh negatif.');return;}
+ state.stock=v;save();render();$('stockMessage').textContent='Stok berhasil diperbarui.';
+};
+$('addStock').onclick=()=>{
+ const v=Number($('purchaseInput').value);if(!Number.isFinite(v)||v<=0){alert('Masukkan jumlah pakan masuk lebih dari 0 kg.');return;}
+ state.stock+=v;$('purchaseInput').value=0;save();render();$('stockMessage').textContent='Pakan masuk '+v+' kg berhasil dicatat.';
+};
+$('recordFeed').onclick=()=>{
+ const c=calculate();if(!c.days&&c.days!==0){alert('Atur tanggal DOC terlebih dahulu.');return;}
+ if(c.kg<=0){alert('Kebutuhan pakan 0 kg. Periksa umur dan jenis ayam.');return;}
+ if(c.kg>state.stock){if(!confirm('Stok tidak mencukupi. Tetap catat pemberian pakan? Stok akan menjadi 0.'))return;state.stock=0;}
+ else state.stock-=c.kg;
+ state.history.push({date:new Date().toLocaleDateString('id-ID'),age:ageText(c.days),birds:c.birds,kg:c.kg,note:'Pemberian harian'});
+ save();render();alert('Pemberian pakan berhasil dicatat.');
+};
+['mortality','extraRate'].forEach(id=>$(id).addEventListener('input',render));
+$('exportCsv').onclick=()=>{
+ if(!state.history.length){alert('Belum ada riwayat untuk diunduh.');return;}
+ const rows=[['Tanggal','Umur','Populasi','Pakan (kg)','Catatan'],...state.history.map(x=>[x.date,x.age,x.birds,x.kg,x.note])];
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='riwayat-pakan-ayam.csv';a.click();URL.revokeObjectURL(a.href);
+};
+$('clearHistory').onclick=()=>{if(confirm('Yakin ingin menghapus seluruh riwayat pemberian pakan?')){state.history=[];save();render();}};
+render();
+</script>
+</body>
+</html>
